@@ -113,7 +113,7 @@ function Hero() {
           {/* CTAs */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/signup"
+              to="/onboarding/store-details"
               className="group inline-flex h-12 items-center gap-2 rounded-xl bg-linear-to-r from-[#1746F5] to-[#087CF0] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1746F5]"
             >
               Create Your Store

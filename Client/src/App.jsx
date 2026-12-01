@@ -6,7 +6,7 @@ import {
   Navigate,
 } from "react-router-dom";
 
-// Landing Page Components
+// Landing Components
 import Navbar from "./components/landing/Navbar";
 import Hero from "./components/landing/Hero";
 import Features from "./components/landing/Features";
@@ -21,6 +21,12 @@ import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
+
+// Onboarding Pages
+import StoreDetails from "./pages/StoreDetails";
+import BusinessInfo from "./pages/BusinessInfo";
+import StoreUrl from "./pages/StoreUrl";
+import ChooseTheme from "./pages/ChooseTheme";
 
 // Landing Page
 function LandingPage() {
@@ -38,51 +44,46 @@ function LandingPage() {
   );
 }
 
-// Main App
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
         {/* Landing Page */}
-        <Route
-          path="/"
-          element={<LandingPage />}
-        />
+        <Route path="/" element={<LandingPage />} />
 
         {/* Authentication Routes */}
         <Route element={<AuthLayout />}>
-          <Route
-            path="/login"
-            element={<Login />}
-          />
-
-          <Route
-            path="/signup"
-            element={<Signup />}
-          />
-
-          <Route
-            path="/forgot-password"
-            element={<ForgotPassword />}
-          />
-
-          <Route
-            path="/reset-password/:token"
-            element={<ResetPassword />}
-          />
-
-          <Route
-            path="/verify-email"
-            element={<VerifyEmail />}
-          />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
         </Route>
 
-        {/* Unknown Routes */}
+        {/* Onboarding Routes */}
         <Route
-          path="*"
-          element={<Navigate to="/" replace />}
+          path="/onboarding/store-details"
+          element={<StoreDetails />}
         />
+
+        <Route
+          path="/onboarding/business-info"
+          element={<BusinessInfo />}
+        />
+
+        <Route
+          path="/onboarding/store-url"
+          element={<StoreUrl />}
+        />
+
+        <Route
+          path="/onboarding/choose-theme"
+          element={<ChooseTheme />}
+        />
+
+        {/* Unknown Routes */}
+        <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>
     </BrowserRouter>
