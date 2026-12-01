@@ -1,141 +1,178 @@
 
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Globe,
-  Link,
-  ShieldCheck,
-  Info,
+  ArrowLeft,
   ArrowRight,
-  ExternalLink,
+  CheckCircle2,
+  Info,
+  AlertCircle,
+  Link as LinkIcon,
 } from "lucide-react";
 
 function StoreUrlInput() {
+  const navigate = useNavigate();
+
+  const savedUrl = sessionStorage.getItem("zycart-store-url") || "";
+
+  const [storeSlug, setStoreSlug] = useState(savedUrl);
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    const value = e.target.value
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, "")
+      .replace(/-+/g, "-");
+
+    setStoreSlug(value);
+    setError("");
+  };
+
+  const validateSlug = () => {
+    if (!storeSlug.trim()) {
+      setError("Please enter your store URL.");
+      return false;
+    }
+
+    if (storeSlug.length < 3) {
+      setError("Store URL must contain at least 3 characters.");
+      return false;
+    }
+
+    if (storeSlug.length > 30) {
+      setError("Store URL cannot exceed 30 characters.");
+      return false;
+    }
+
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storeSlug)) {
+      setError("Use lowercase letters, numbers and single hyphens only.");
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleContinue = (e) => {
+    e.preventDefault();
+
+    if (!validateSlug()) return;
+
+    sessionStorage.setItem("zycart-store-url", storeSlug);
+    navigate("/onboarding/choose-theme");
+  };
+
   return (
-    <div className="space-y-7">
-
-      {/* Heading */}
-      <div>
-        <h3 className="text-sm font-semibold text-slate-800">
-          Choose your store address
-        </h3>
-
-        <p className="mt-1 text-xs leading-5 text-slate-500">
-          Your store will have its own unique web address.
-          Customers can use this URL to visit your store.
-        </p>
-      </div>
+    <form onSubmit={handleContinue} className="space-y-7">
 
       {/* URL Input */}
-      <div>
+      <section>
         <label
           htmlFor="storeUrl"
           className="mb-2 block text-sm font-semibold text-slate-700"
         >
-          Store URL
+          Your Store URL
+          <span className="ml-1 text-red-500">*</span>
         </label>
 
-        <div className="flex flex-col overflow-hidden rounded-xl border border-slate-200 transition focus-within:border-[#1746F5] focus-within:ring-4 focus-within:ring-blue-100 sm:flex-row">
+        <p className="mb-4 text-xs leading-5 text-slate-400">
+          Choose a unique address for your online store. Customers
+          will use this URL to visit your store.
+        </p>
 
-          <div className="flex items-center gap-2 bg-slate-50 px-4 py-3 text-sm text-slate-500 sm:border-r sm:border-slate-200">
-            <Globe size={17} />
-            <span>https://</span>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+          <div className="relative flex-1">
+            <Globe
+              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+
+            <input
+              id="storeUrl"
+              type="text"
+              value={storeSlug}
+              onChange={handleChange}
+              maxLength={30}
+              placeholder="your-store-name"
+              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1746F5] focus:ring-4 focus:ring-blue-100"
+            />
           </div>
 
-          <input
-            id="storeUrl"
-            type="text"
-            placeholder="your-store-name"
-            className="min-w-0 flex-1 px-4 py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
-          />
-
-          <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500 sm:border-l sm:border-t-0">
-            .zycart.com
+          <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="text-sm font-medium text-slate-500">
+              .zycart.com
+            </span>
           </div>
-
         </div>
 
         <p className="mt-2 text-xs text-slate-400">
-          Use lowercase letters, numbers and hyphens.
+          3–30 characters. Lowercase letters, numbers and hyphens.
         </p>
-      </div>
+      </section>
 
       {/* URL Preview */}
-      <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-5">
-
+      <section className="rounded-xl border border-blue-100 bg-blue-50/60 p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Link size={17} className="text-[#1746F5]" />
-
-          <h4 className="text-sm font-semibold text-slate-800">
-            Your Store Preview
-          </h4>
+          <LinkIcon size={17} className="text-[#1746F5]" />
+          <p className="text-xs font-semibold text-slate-700">
+            Store URL Preview
+          </p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center">
-          <p className="break-all text-sm font-medium text-[#1746F5]">
-            your-store-name.zycart.com
-          </p>
-
-          <ExternalLink
-            size={17}
-            className="shrink-0 text-slate-400"
-          />
+        <div className="break-all rounded-lg border border-blue-100 bg-white px-4 py-3">
+          <span className="text-sm font-semibold text-[#1746F5]">
+            {storeSlug || "your-store-name"}
+          </span>
+          <span className="text-sm text-slate-500">
+            .zycart.com
+          </span>
         </div>
 
         <p className="mt-3 text-xs leading-5 text-slate-500">
-          This is how your store address will appear to your customers.
+          This is a preview only. Actual URL availability will be
+          verified when connected to the backend.
         </p>
-
-      </div>
-
-      {/* Security Info */}
-      <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
-        <ShieldCheck
-          size={19}
-          className="mt-0.5 shrink-0 text-emerald-600"
-        />
-
-        <div>
-          <p className="text-sm font-semibold text-slate-700">
-            Your store, your identity
-          </p>
-
-          <p className="mt-1 text-xs leading-5 text-slate-500">
-            Choose a memorable address that represents your brand.
-            You can connect a custom domain later.
-          </p>
-        </div>
-      </div>
+      </section>
 
       {/* Info */}
-      <div className="flex items-start gap-2">
-        <Info size={15} className="mt-0.5 shrink-0 text-slate-400" />
+      <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
+        <Info size={18} className="mt-0.5 shrink-0 text-[#1746F5]" />
 
-        <p className="text-xs leading-5 text-slate-400">
-          Store URL availability and uniqueness will be checked
-          when we connect the backend.
+        <p className="text-xs leading-5 text-slate-600">
+          Choose carefully! Your store URL may be difficult to
+          change after your store is published.
         </p>
       </div>
 
-      {/* Actions */}
+      {/* Error */}
+      {error && (
+        <div className="flex items-start gap-2 rounded-lg bg-red-50 px-4 py-3 text-xs font-medium text-red-600">
+          <AlertCircle size={16} className="shrink-0" />
+          {error}
+        </div>
+      )}
+
+      {/* Navigation */}
       <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-
-        <p className="text-xs text-slate-400">
-          Choose your store's unique address.
-        </p>
-
         <button
           type="button"
-          disabled
-          className="flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-[#1746F5] px-6 py-3 text-sm font-semibold text-white opacity-60"
+          onClick={() => navigate("/onboarding/business-info")}
+          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+        >
+          <ArrowLeft size={17} />
+          Back
+        </button>
+
+        <button
+          type="submit"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#1746F5] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
         >
           Continue
           <ArrowRight size={17} />
         </button>
-
       </div>
-
-    </div>
+    </form>
   );
 }
 
 export default StoreUrlInput;
-

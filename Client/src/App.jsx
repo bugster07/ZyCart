@@ -12,7 +12,7 @@ import Hero from "./components/landing/Hero";
 import Features from "./components/landing/Features";
 import Footer from "./components/landing/Footer";
 
-// Authentication Layout
+// Authentication Components
 import AuthLayout from "./components/auth/AuthLayout";
 
 // Authentication Pages
@@ -27,6 +27,7 @@ import StoreDetails from "./pages/StoreDetails";
 import BusinessInfo from "./pages/BusinessInfo";
 import StoreUrl from "./pages/StoreUrl";
 import ChooseTheme from "./pages/ChooseTheme";
+import SetupSuccess from "./pages/SetupSuccess";
 
 // Landing Page
 function LandingPage() {
@@ -44,6 +45,7 @@ function LandingPage() {
   );
 }
 
+// Main App
 function App() {
   return (
     <BrowserRouter>
@@ -56,12 +58,21 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password/:token" element={<ResetPassword />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route
+            path="/forgot-password"
+            element={<ForgotPassword />}
+          />
+          <Route
+            path="/reset-password/:token"
+            element={<ResetPassword />}
+          />
+          <Route
+            path="/verify-email"
+            element={<VerifyEmail />}
+          />
         </Route>
 
-        {/* Onboarding Routes */}
+        {/* Store Onboarding Routes */}
         <Route
           path="/onboarding/store-details"
           element={<StoreDetails />}
@@ -82,8 +93,17 @@ function App() {
           element={<ChooseTheme />}
         />
 
+        {/* Setup Success */}
+        <Route
+          path="/onboarding/setup-success"
+          element={<SetupSuccess />}
+        />
+
         {/* Unknown Routes */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
 
       </Routes>
     </BrowserRouter>

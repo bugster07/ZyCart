@@ -7,7 +7,7 @@ function StoreUrl() {
     <StoreSetupLayout
       activeStep={3}
       title="Choose your store URL"
-      description="Create a unique web address for your store. Your customers will use this URL to discover and visit your online shop."
+      description="Give your online store a unique address that customers can easily remember."
     >
       <StoreUrlInput />
     </StoreSetupLayout>

@@ -7,7 +7,7 @@ function ChooseTheme() {
     <StoreSetupLayout
       activeStep={4}
       title="Choose your store theme"
-      description="Give your store a unique identity. Select a design that matches your brand and creates a great shopping experience."
+      description="Pick a storefront design that represents your brand. You can customize it later."
     >
       <ThemeSelector />
     </StoreSetupLayout>

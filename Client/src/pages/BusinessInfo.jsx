@@ -6,8 +6,8 @@ function BusinessInfo() {
   return (
     <StoreSetupLayout
       activeStep={2}
-      title="What does your business sell?"
-      description="Choose the category that best describes your business. This helps us personalize your store experience."
+      title="Tell us about your business"
+      description="Help us understand your business so we can personalize your store setup."
     >
       <BusinessCategory />
     </StoreSetupLayout>
