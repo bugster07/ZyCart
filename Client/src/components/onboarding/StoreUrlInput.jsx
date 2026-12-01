@@ -5,18 +5,22 @@ import {
   Globe,
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Info,
   AlertCircle,
   Link as LinkIcon,
 } from "lucide-react";
 
+import {
+  getOnboardingData,
+  updateOnboardingData,
+} from "../../utils/onboardingStorage";
+
 function StoreUrlInput() {
   const navigate = useNavigate();
 
-  const savedUrl = sessionStorage.getItem("zycart-store-url") || "";
+  const savedData = getOnboardingData();
 
-  const [storeSlug, setStoreSlug] = useState(savedUrl);
+  const [storeSlug, setStoreSlug] = useState(savedData.storeUrl);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
@@ -26,6 +30,10 @@ function StoreUrlInput() {
       .replace(/-+/g, "-");
 
     setStoreSlug(value);
+
+    // Save the URL in shared onboarding storage
+    updateOnboardingData({ storeUrl: value });
+
     setError("");
   };
 
@@ -46,7 +54,9 @@ function StoreUrlInput() {
     }
 
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storeSlug)) {
-      setError("Use lowercase letters, numbers and single hyphens only.");
+      setError(
+        "Use lowercase letters, numbers and single hyphens only."
+      );
       return false;
     }
 
@@ -58,7 +68,9 @@ function StoreUrlInput() {
 
     if (!validateSlug()) return;
 
-    sessionStorage.setItem("zycart-store-url", storeSlug);
+    updateOnboardingData({ storeUrl: storeSlug });
+
+    setError("");
     navigate("/onboarding/choose-theme");
   };
 
@@ -114,6 +126,7 @@ function StoreUrlInput() {
       <section className="rounded-xl border border-blue-100 bg-blue-50/60 p-5">
         <div className="mb-3 flex items-center gap-2">
           <LinkIcon size={17} className="text-[#1746F5]" />
+
           <p className="text-xs font-semibold text-slate-700">
             Store URL Preview
           </p>
@@ -123,6 +136,7 @@ function StoreUrlInput() {
           <span className="text-sm font-semibold text-[#1746F5]">
             {storeSlug || "your-store-name"}
           </span>
+
           <span className="text-sm text-slate-500">
             .zycart.com
           </span>
@@ -134,9 +148,12 @@ function StoreUrlInput() {
         </p>
       </section>
 
-      {/* Info */}
+      {/* Information */}
       <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
-        <Info size={18} className="mt-0.5 shrink-0 text-[#1746F5]" />
+        <Info
+          size={18}
+          className="mt-0.5 shrink-0 text-[#1746F5]"
+        />
 
         <p className="text-xs leading-5 text-slate-600">
           Choose carefully! Your store URL may be difficult to

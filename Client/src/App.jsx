@@ -12,7 +12,7 @@ import Hero from "./components/landing/Hero";
 import Features from "./components/landing/Features";
 import Footer from "./components/landing/Footer";
 
-// Authentication Components
+// Authentication Layout
 import AuthLayout from "./components/auth/AuthLayout";
 
 // Authentication Pages
@@ -27,6 +27,7 @@ import StoreDetails from "./pages/StoreDetails";
 import BusinessInfo from "./pages/BusinessInfo";
 import StoreUrl from "./pages/StoreUrl";
 import ChooseTheme from "./pages/ChooseTheme";
+import ReviewSetup from "./pages/ReviewSetup";
 import SetupSuccess from "./pages/SetupSuccess";
 
 // Landing Page
@@ -72,7 +73,7 @@ function App() {
           />
         </Route>
 
-        {/* Store Onboarding Routes */}
+        {/* Onboarding Routes */}
         <Route
           path="/onboarding/store-details"
           element={<StoreDetails />}
@@ -91,6 +92,12 @@ function App() {
         <Route
           path="/onboarding/choose-theme"
           element={<ChooseTheme />}
+        />
+
+        {/* Final Review */}
+        <Route
+          path="/onboarding/review"
+          element={<ReviewSetup />}
         />
 
         {/* Setup Success */}

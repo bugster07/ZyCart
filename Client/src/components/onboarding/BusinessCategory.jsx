@@ -16,6 +16,12 @@ import {
   Wrench,
 } from "lucide-react";
 
+import {
+  getOnboardingData,
+  updateOnboardingData,
+} from "../../utils/onboardingStorage";
+
+// Business Categories
 const categories = [
   { name: "Fashion & Clothing", icon: Shirt },
   { name: "Electronics", icon: Monitor },
@@ -26,6 +32,7 @@ const categories = [
   { name: "Other", icon: Briefcase },
 ];
 
+// Product Types
 const productTypes = [
   {
     name: "Physical Products",
@@ -44,6 +51,7 @@ const productTypes = [
   },
 ];
 
+// Countries
 const countries = [
   { name: "India", currency: "INR" },
   { name: "United States", currency: "USD" },
@@ -58,18 +66,16 @@ const currencies = ["INR", "USD", "GBP", "EUR", "CAD", "AUD", "AED"];
 function BusinessCategory() {
   const navigate = useNavigate();
 
-  const savedDetails = JSON.parse(
-    sessionStorage.getItem("zycart-business-info") || "{}"
-  );
+  // Load previously saved data
+  const savedData = getOnboardingData();
 
-  const [category, setCategory] = useState(savedDetails.category || "");
-  const [productType, setProductType] = useState(
-    savedDetails.productType || ""
-  );
-  const [country, setCountry] = useState(savedDetails.country || "");
-  const [currency, setCurrency] = useState(savedDetails.currency || "");
+  const [category, setCategory] = useState(savedData.category);
+  const [productType, setProductType] = useState(savedData.productType);
+  const [country, setCountry] = useState(savedData.country);
+  const [currency, setCurrency] = useState(savedData.currency);
   const [error, setError] = useState("");
 
+  // Country selection
   const handleCountryChange = (value) => {
     setCountry(value);
 
@@ -80,30 +86,56 @@ function BusinessCategory() {
     if (selectedCountry) {
       setCurrency(selectedCountry.currency);
     }
+
+    setError("");
   };
 
+  // Continue button
   const handleContinue = (e) => {
     e.preventDefault();
 
-    if (!category || !productType || !country || !currency) {
-      setError("Please complete all required fields.");
-      return;
-    }
+    console.log("BUSINESS CONTINUE CLICKED");
 
-    const businessInfo = {
+    console.log("Selected Details:", {
       category,
       productType,
       country,
       currency,
-    };
+    });
 
-    sessionStorage.setItem(
-      "zycart-business-info",
-      JSON.stringify(businessInfo)
-    );
+    // Validation
+    if (!category || !productType || !country || !currency) {
+      console.log("VALIDATION FAILED");
 
-    setError("");
-    navigate("/onboarding/store-url");
+      setError("Please complete all required fields.");
+      return;
+    }
+
+    try {
+      // Save business information
+      const updatedData = updateOnboardingData({
+        category,
+        productType,
+        country,
+        currency,
+      });
+
+      console.log("BUSINESS DATA SAVED:", updatedData);
+
+      console.log(
+        "STORAGE CHECK:",
+        sessionStorage.getItem("zycart-onboarding")
+      );
+
+      setError("");
+
+      // Navigate to next step
+      navigate("/onboarding/store-url");
+    } catch (err) {
+      console.error("BUSINESS STORAGE ERROR:", err);
+
+      setError("Unable to save business details. Please try again.");
+    }
   };
 
   return (
@@ -116,6 +148,7 @@ function BusinessCategory() {
             What category best describes your business?
             <span className="ml-1 text-red-500">*</span>
           </h3>
+
           <p className="mt-1 text-xs text-slate-400">
             Select the category that matches your store.
           </p>
@@ -167,6 +200,7 @@ function BusinessCategory() {
             What do you plan to sell?
             <span className="ml-1 text-red-500">*</span>
           </h3>
+
           <p className="mt-1 text-xs text-slate-400">
             Choose the type of products or services you offer.
           </p>
@@ -191,11 +225,13 @@ function BusinessCategory() {
                     : "border-slate-200 bg-white hover:border-blue-300"
                 }`}
               >
-                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
-                  selected
-                    ? "bg-blue-100 text-[#1746F5]"
-                    : "bg-slate-100 text-slate-500"
-                }`}>
+                <div
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
+                    selected
+                      ? "bg-blue-100 text-[#1746F5]"
+                      : "bg-slate-100 text-slate-500"
+                  }`}
+                >
                   <Icon size={21} />
                 </div>
 
@@ -203,16 +239,19 @@ function BusinessCategory() {
                   <p className="text-sm font-semibold text-slate-800">
                     {item.name}
                   </p>
+
                   <p className="mt-1 text-xs text-slate-400">
                     {item.description}
                   </p>
                 </div>
 
-                <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                  selected
-                    ? "border-[#1746F5] bg-[#1746F5]"
-                    : "border-slate-300"
-                }`}>
+                <div
+                  className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                    selected
+                      ? "border-[#1746F5] bg-[#1746F5]"
+                      : "border-slate-300"
+                  }`}
+                >
                   {selected && (
                     <span className="h-2 w-2 rounded-full bg-white" />
                   )}
@@ -229,12 +268,15 @@ function BusinessCategory() {
           <h3 className="text-sm font-semibold text-slate-800">
             Business Location
           </h3>
+
           <p className="mt-1 text-xs text-slate-400">
             Choose your business country and store currency.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
+
+          {/* Country */}
           <div>
             <label
               htmlFor="country"
@@ -246,13 +288,11 @@ function BusinessCategory() {
             <select
               id="country"
               value={country}
-              onChange={(e) => {
-                handleCountryChange(e.target.value);
-                setError("");
-              }}
+              onChange={(e) => handleCountryChange(e.target.value)}
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#1746F5] focus:ring-4 focus:ring-blue-100"
             >
               <option value="">Select country</option>
+
               {countries.map((item) => (
                 <option key={item.name} value={item.name}>
                   {item.name}
@@ -261,6 +301,7 @@ function BusinessCategory() {
             </select>
           </div>
 
+          {/* Currency */}
           <div>
             <label
               htmlFor="currency"
@@ -279,6 +320,7 @@ function BusinessCategory() {
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#1746F5] focus:ring-4 focus:ring-blue-100"
             >
               <option value="">Select currency</option>
+
               {currencies.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -289,7 +331,7 @@ function BusinessCategory() {
         </div>
       </section>
 
-      {/* Error */}
+      {/* Error Message */}
       {error && (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-xs font-medium text-red-600">
           {error}
@@ -298,6 +340,7 @@ function BusinessCategory() {
 
       {/* Navigation */}
       <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+
         <button
           type="button"
           onClick={() => navigate("/onboarding/store-details")}
@@ -314,6 +357,7 @@ function BusinessCategory() {
           Continue
           <ArrowRight size={17} />
         </button>
+
       </div>
     </form>
   );

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Store,
@@ -10,23 +10,19 @@ import {
   Upload,
 } from "lucide-react";
 
+import {
+  getOnboardingData,
+  updateOnboardingData,
+} from "../../utils/onboardingStorage";
+
 function StoreDetailsForm() {
   const navigate = useNavigate();
+  const savedData = getOnboardingData();
 
-  const [storeName, setStoreName] = useState("");
-  const [description, setDescription] = useState("");
-  const [logo, setLogo] = useState(null);
-  const [logoPreview, setLogoPreview] = useState("");
+  const [storeName, setStoreName] = useState(savedData.storeName);
+  const [description, setDescription] = useState(savedData.description);
+  const [logoPreview, setLogoPreview] = useState(savedData.logo);
   const [error, setError] = useState("");
-
-  // Clean up the previous logo preview URL
-  useEffect(() => {
-    return () => {
-      if (logoPreview) {
-        URL.revokeObjectURL(logoPreview);
-      }
-    };
-  }, [logoPreview]);
 
   const handleLogoChange = (e) => {
     const file = e.target.files?.[0];
@@ -51,39 +47,67 @@ function StoreDetailsForm() {
       return;
     }
 
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const imageData = reader.result;
+
+      setLogoPreview(imageData);
+      updateOnboardingData({ logo: imageData });
+      console.log("Logo saved successfully");
+
+      setError("");
+    };
+
+    reader.onerror = () => {
+      setError("Unable to read this image. Please try another file.");
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogo = () => {
+    setLogoPreview("");
+    updateOnboardingData({ logo: "" });
     setError("");
-    setLogo(file);
-    setLogoPreview(URL.createObjectURL(file));
   };
 
   const handleContinue = (e) => {
     e.preventDefault();
 
+    console.log("CONTINUE CLICKED");
+    console.log("Store name:", storeName);
+
     if (!storeName.trim()) {
       setError("Please enter your store name.");
+      console.log("Validation failed: Store name is empty");
       return;
     }
 
     if (storeName.trim().length < 2) {
       setError("Store name must contain at least 2 characters.");
+      console.log("Validation failed: Store name too short");
       return;
     }
 
-    // Temporarily save details for the next onboarding step
-    const storeDetails = {
-      storeName: storeName.trim(),
-      description: description.trim(),
-    };
-
     try {
-      sessionStorage.setItem(
-        "zycart-store-details",
-        JSON.stringify(storeDetails)
+      const updatedData = updateOnboardingData({
+        storeName: storeName.trim(),
+        description: description.trim(),
+        logo: logoPreview,
+      });
+
+      console.log("ONBOARDING DATA SAVED:", updatedData);
+
+      console.log(
+        "SESSION STORAGE:",
+        sessionStorage.getItem("zycart-onboarding")
       );
 
-      // Logo file is kept separately for now.
+      setError("");
       navigate("/onboarding/business-info");
-    } catch {
+    } catch (err) {
+      console.error("Storage error:", err);
       setError("Unable to save your details. Please try again.");
     }
   };
@@ -112,11 +136,7 @@ function StoreDetailsForm() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setLogo(null);
-                  setLogoPreview("");
-                  setError("");
-                }}
+                onClick={handleRemoveLogo}
                 className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white"
                 aria-label="Remove logo"
               >
@@ -131,7 +151,7 @@ function StoreDetailsForm() {
 
           <div className="flex-1">
             <p className="text-sm font-semibold text-slate-700">
-              {logo ? logo.name : "Upload your store logo"}
+              {logoPreview ? "Store logo uploaded" : "Upload your store logo"}
             </p>
 
             <p className="mt-1 text-xs text-slate-400">
@@ -140,7 +160,7 @@ function StoreDetailsForm() {
 
             <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#1746F5] hover:underline">
               <Upload size={14} />
-              {logo ? "Change logo" : "Browse files"}
+              {logoPreview ? "Change logo" : "Browse files"}
 
               <input
                 type="file"
@@ -214,7 +234,7 @@ function StoreDetailsForm() {
         </p>
       </div>
 
-      {/* Error Message */}
+      {/* Error */}
       {error && (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-xs font-medium text-red-600">
           {error}

@@ -3,13 +3,19 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
-  Check,
   ArrowRight,
+  Check,
   LayoutTemplate,
   Palette,
   ShoppingBag,
 } from "lucide-react";
 
+import {
+  getOnboardingData,
+  updateOnboardingData,
+} from "../../utils/onboardingStorage";
+
+// Available Store Themes
 const themes = [
   {
     id: "minimal",
@@ -43,45 +49,85 @@ const themes = [
 function ThemeSelector() {
   const navigate = useNavigate();
 
-  const savedTheme = sessionStorage.getItem("zycart-theme") || "";
+  // Load previously saved theme
+  const savedData = getOnboardingData();
 
-  const [selectedTheme, setSelectedTheme] = useState(savedTheme);
+  const [selectedTheme, setSelectedTheme] = useState(
+    savedData.theme || ""
+  );
+
   const [error, setError] = useState("");
 
   const activeTheme = themes.find(
     (theme) => theme.id === selectedTheme
   );
 
+  // Select Theme
+  const handleThemeSelect = (themeId) => {
+    setSelectedTheme(themeId);
+    setError("");
+
+    console.log("THEME SELECTED:", themeId);
+  };
+
+  // Finish Theme Selection
   const handleFinish = (e) => {
     e.preventDefault();
 
+    console.log("FINISH SETUP CLICKED");
+    console.log("Selected Theme:", selectedTheme);
+
     if (!selectedTheme) {
       setError("Please select a theme to continue.");
+      console.log("THEME VALIDATION FAILED");
       return;
     }
 
-    sessionStorage.setItem("zycart-theme", selectedTheme);
+    try {
+      const updatedData = updateOnboardingData({
+        theme: selectedTheme,
+      });
 
-    // Temporary completion until the final review flow is implemented.
-    navigate("/onboarding/setup-success");
+      console.log("THEME DATA SAVED:", updatedData);
+
+      console.log(
+        "FINAL ONBOARDING STORAGE:",
+        localStorage.getItem("zycart-onboarding")
+      );
+
+      setError("");
+
+      // Navigate to Review Page
+      navigate("/onboarding/review");
+
+    } catch (err) {
+      console.error("THEME STORAGE ERROR:", err);
+
+      setError(
+        "Unable to save your theme. Please try again."
+      );
+    }
   };
 
   return (
     <form onSubmit={handleFinish} className="space-y-7">
 
-      {/* Theme Options */}
+      {/* Heading */}
       <section>
         <div className="mb-4">
           <h3 className="text-sm font-semibold text-slate-800">
             Select a storefront theme
             <span className="ml-1 text-red-500">*</span>
           </h3>
+
           <p className="mt-1 text-xs text-slate-400">
             Choose a design that matches your brand.
           </p>
         </div>
 
+        {/* Theme Cards */}
         <div className="grid gap-4 sm:grid-cols-3">
+
           {themes.map((theme) => {
             const Icon = theme.icon;
             const selected = selectedTheme === theme.id;
@@ -90,37 +136,47 @@ function ThemeSelector() {
               <button
                 key={theme.id}
                 type="button"
-                onClick={() => {
-                  setSelectedTheme(theme.id);
-                  setError("");
-                }}
+                onClick={() => handleThemeSelect(theme.id)}
+                aria-pressed={selected}
                 className={`relative rounded-xl border p-3 text-left transition ${
                   selected
                     ? "border-[#1746F5] bg-blue-50/50 ring-2 ring-blue-100"
                     : "border-slate-200 bg-white hover:border-blue-300"
                 }`}
               >
-                {/* Theme Mini Preview */}
+
+                {/* Theme Preview */}
                 <div
                   className="mb-3 overflow-hidden rounded-lg border border-slate-100 p-3"
-                  style={{ backgroundColor: theme.background }}
+                  style={{
+                    backgroundColor: theme.background,
+                  }}
                 >
+                  {/* Preview Header */}
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex items-center gap-1">
                       <div
                         className="h-4 w-4 rounded"
-                        style={{ backgroundColor: theme.accent }}
+                        style={{
+                          backgroundColor: theme.accent,
+                        }}
                       />
+
                       <span className="text-[9px] font-bold text-slate-700">
                         YOUR STORE
                       </span>
                     </div>
 
-                    <ShoppingBag size={12} className="text-slate-500" />
+                    <ShoppingBag
+                      size={12}
+                      className="text-slate-500"
+                    />
                   </div>
 
+                  {/* Preview Content */}
                   <div className="mb-3 rounded-md bg-white p-3">
                     <div className="mb-2 h-2 w-3/4 rounded bg-slate-200" />
+
                     <div className="mb-3 h-1.5 w-1/2 rounded bg-slate-100" />
 
                     <div className="grid grid-cols-2 gap-2">
@@ -130,17 +186,22 @@ function ThemeSelector() {
 
                     <div
                       className="mt-3 h-5 w-16 rounded"
-                      style={{ backgroundColor: theme.button }}
+                      style={{
+                        backgroundColor: theme.button,
+                      }}
                     />
                   </div>
                 </div>
 
+                {/* Theme Name */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Icon
                       size={16}
                       className={
-                        selected ? "text-[#1746F5]" : "text-slate-500"
+                        selected
+                          ? "text-[#1746F5]"
+                          : "text-slate-500"
                       }
                     />
 
@@ -159,17 +220,23 @@ function ThemeSelector() {
                 <p className="mt-1 text-[11px] leading-4 text-slate-400">
                   {theme.description}
                 </p>
+
               </button>
             );
           })}
+
         </div>
       </section>
 
-      {/* Selected Theme Preview */}
+      {/* Selected Theme Information */}
       {activeTheme && (
         <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4">
           <div className="flex items-center gap-2">
-            <Check size={17} className="text-[#1746F5]" />
+            <Check
+              size={17}
+              className="text-[#1746F5]"
+            />
+
             <p className="text-sm font-semibold text-slate-700">
               {activeTheme.name} theme selected
             </p>
@@ -181,15 +248,16 @@ function ThemeSelector() {
         </div>
       )}
 
-      {/* Error */}
+      {/* Error Message */}
       {error && (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-xs font-medium text-red-600">
           {error}
         </p>
       )}
 
-      {/* Navigation */}
+      {/* Navigation Buttons */}
       <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+
         <button
           type="button"
           onClick={() => navigate("/onboarding/store-url")}
@@ -203,9 +271,10 @@ function ThemeSelector() {
           type="submit"
           className="flex items-center justify-center gap-2 rounded-xl bg-[#1746F5] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
         >
-          Finish Setup
-          <Check size={17} />
+          Continue to Review
+          <ArrowRight size={17} />
         </button>
+
       </div>
     </form>
   );
